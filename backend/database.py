@@ -20,12 +20,19 @@ if "sqlite" in DATABASE_URL:
     )
 else:
     # PostgreSQL için (Supabase)
+    # SSL mode için connect_args ekle
+    connect_args = {}
+    if "sslmode" in DATABASE_URL:
+        # SQLAlchemy URL'den sslmode parametresini otomatik olarak handle eder
+        pass
+    
     engine = create_engine(
         DATABASE_URL,
         pool_pre_ping=True,  # Connection health check
         pool_size=5,
         max_overflow=10,
-        echo=False
+        echo=False,
+        connect_args=connect_args
     )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

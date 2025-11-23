@@ -10,14 +10,14 @@ def init_database():
     try:
         print("Creating database tables...")
         Base.metadata.create_all(bind=engine)
-        print("✅ Database tables created successfully!")
+        print("[SUCCESS] Database tables created successfully!")
         print("\nTables created:")
         print("  - users")
         print("  - courses")
         print("  - teacher_courses")
         return True
     except Exception as e:
-        print(f"❌ Error creating tables: {e}")
+        print(f"[ERROR] Error creating tables: {e}")
         print("\nTroubleshooting:")
         print("1. Check your DATABASE_URL environment variable")
         print("2. Make sure your Supabase database is accessible")

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import axios from 'axios'
+import { apiClient } from '@/lib/api'
 import { Users, BookOpen, CheckCircle, XCircle, LogOut, Plus } from 'lucide-react'
 
 interface Teacher {
@@ -45,15 +45,9 @@ export default function AdminDashboard() {
   const fetchData = async () => {
     try {
       const [pendingRes, allTeachersRes, coursesRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/teachers/pending`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/teachers`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/admin/courses`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        apiClient.get('/api/admin/teachers/pending'),
+        apiClient.get('/api/admin/teachers'),
+        apiClient.get('/api/admin/courses')
       ])
       setPendingTeachers(pendingRes.data)
       setAllTeachers(allTeachersRes.data)
@@ -67,11 +61,7 @@ export default function AdminDashboard() {
 
   const approveTeacher = async (teacherId: number) => {
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/teachers/${teacherId}/approve`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
+      await apiClient.post(`/api/admin/teachers/${teacherId}/approve`, {})
       fetchData()
       alert('Öğretmen onaylandı!')
     } catch (error) {
@@ -82,11 +72,7 @@ export default function AdminDashboard() {
   const createCourse = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/courses`,
-        courseForm,
-        { headers: { Authorization: `Bearer ${token}` } }
-      )
+      await apiClient.post('/api/admin/courses', courseForm)
       setCourseForm({ title: '', description: '', category: '' })
       setShowCourseForm(false)
       fetchData()
@@ -100,10 +86,9 @@ export default function AdminDashboard() {
     e.preventDefault()
     if (!selectedTeacher) return
     try {
-      await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/admin/teachers/${selectedTeacher}/courses/${assignForm.courseId}`,
-        { salary: parseFloat(assignForm.salary) },
-        { headers: { Authorization: `Bearer ${token}` } }
+      await apiClient.post(
+        `/api/admin/teachers/${selectedTeacher}/courses/${assignForm.courseId}`,
+        { salary: parseFloat(assignForm.salary) }
       )
       setAssignForm({ courseId: '', salary: '' })
       setSelectedTeacher(null)

@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import axios from 'axios'
+import { apiClient } from '@/lib/api'
 import { useRouter } from 'next/navigation'
 
 interface User {
@@ -41,13 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const fetchUser = async (authToken: string): Promise<User | null> => {
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/me`, {
+      const response = await apiClient.get('/api/auth/me', {
         headers: { Authorization: `Bearer ${authToken}` }
       })
       setUser(response.data)
       localStorage.setItem('user', JSON.stringify(response.data))
       return response.data
     } catch (error) {
+      console.error('Fetch user error:', error)
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       setToken(null)
@@ -62,26 +63,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     formData.append('username', email)
     formData.append('password', password)
 
-    const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
-      formData
-    )
-    
-    const { access_token } = response.data
-    setToken(access_token)
-    localStorage.setItem('token', access_token)
-    
-    const userData = await fetchUser(access_token)
-    if (userData) {
-      router.push(`/${userData.role}/dashboard`)
-    } else {
-      router.push('/student/dashboard')
+    try {
+      const response = await apiClient.post('/api/auth/login', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        }
+      })
+      
+      const { access_token } = response.data
+      setToken(access_token)
+      localStorage.setItem('token', access_token)
+      
+      const userData = await fetchUser(access_token)
+      if (userData) {
+        router.push(`/${userData.role}/dashboard`)
+      } else {
+        router.push('/student/dashboard')
+      }
+    } catch (error: any) {
+      console.error('Login error:', error)
+      throw error
     }
   }
 
   const register = async (email: string, password: string, fullName: string, role: string) => {
     try {
-      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+      await apiClient.post('/api/auth/register', {
         email,
         password,
         full_name: fullName,
@@ -91,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Auto login after registration
       await login(email, password)
     } catch (error: any) {
+      console.error('Registration error:', error)
       // Re-throw to be handled by the component
       throw error
     }

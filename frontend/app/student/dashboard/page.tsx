@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import axios from 'axios'
+import { apiClient } from '@/lib/api'
 import { BookOpen, Users, LogOut } from 'lucide-react'
 
 interface Course {
@@ -39,12 +39,8 @@ export default function StudentDashboard() {
   const fetchData = async () => {
     try {
       const [coursesRes, teachersRes] = await Promise.all([
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/student/services`, {
-          headers: { Authorization: `Bearer ${token}` }
-        }),
-        axios.get(`${process.env.NEXT_PUBLIC_API_URL}/api/student/teachers`, {
-          headers: { Authorization: `Bearer ${token}` }
-        })
+        apiClient.get('/api/student/services'),
+        apiClient.get('/api/student/teachers')
       ])
       setCourses(coursesRes.data)
       setTeachers(teachersRes.data)

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import axios from 'axios'
+import { apiClient } from '@/lib/api'
 import { BookOpen, LogOut, DollarSign } from 'lucide-react'
 
 interface TeacherCourse {
@@ -36,12 +36,7 @@ export default function TeacherDashboard() {
 
   const fetchCourses = async () => {
     try {
-      const response = await axios.get(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/teacher/courses`,
-        {
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      )
+      const response = await apiClient.get('/api/teacher/courses')
       setCourses(response.data)
     } catch (error) {
       console.error('Error fetching courses:', error)

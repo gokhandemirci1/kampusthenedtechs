@@ -24,7 +24,18 @@ export default function RegisterPage() {
     try {
       await register(formData.email, formData.password, formData.fullName, formData.role)
     } catch (err: any) {
-      const errorMessage = err.response?.data?.detail || err.message || 'Kayıt olurken bir hata oluştu'
+      let errorMessage = 'Kayıt olurken bir hata oluştu'
+      
+      if (err.response?.data?.detail) {
+        errorMessage = err.response.data.detail
+      } else if (err.message) {
+        errorMessage = err.message
+      } else if (err.code === 'ECONNABORTED' || err.message === 'Network Error') {
+        errorMessage = 'Backend sunucusuna bağlanılamıyor. Lütfen backend\'in çalıştığından emin olun (http://localhost:8000)'
+      } else if (!err.response) {
+        errorMessage = 'Sunucuya bağlanılamıyor. Backend çalışıyor mu?'
+      }
+      
       setError(errorMessage)
       console.error('Registration error:', err)
     } finally {

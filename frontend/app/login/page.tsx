@@ -22,7 +22,20 @@ export default function LoginPage() {
     try {
       await login(email, password)
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Giriş yapılırken bir hata oluştu')
+      let errorMessage = 'Giriş yapılırken bir hata oluştu'
+      
+      if (err.response?.data?.detail) {
+        errorMessage = err.response.data.detail
+      } else if (err.message) {
+        errorMessage = err.message
+      } else if (err.code === 'ECONNABORTED' || err.message === 'Network Error') {
+        errorMessage = 'Backend sunucusuna bağlanılamıyor. Lütfen backend\'in çalıştığından emin olun (http://localhost:8000)'
+      } else if (!err.response) {
+        errorMessage = 'Sunucuya bağlanılamıyor. Backend çalışıyor mu?'
+      }
+      
+      setError(errorMessage)
+      console.error('Login error:', err)
     } finally {
       setLoading(false)
     }

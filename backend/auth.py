@@ -10,7 +10,8 @@ from models import User
 from schemas import TokenData
 
 # Security settings
-SECRET_KEY = "your-secret-key-change-in-production"  # Change this in production!
+import os
+SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key-change-in-production")  # Change this in production!
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

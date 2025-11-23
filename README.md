@@ -20,6 +20,24 @@ Modern bir eğitim platformu. Admin, Öğretmen ve Öğrenci rolleri ile eğitim
 ## Kurulum
 
 ### Backend
+
+#### Supabase Database Kurulumu
+
+1. Supabase projesi oluşturun ve Database URL'ini alın
+2. `backend/.env` dosyası oluşturun:
+```bash
+DATABASE_URL=postgresql://postgres:password@db.xxxxx.supabase.co:5432/postgres
+SECRET_KEY=your-secret-key-here
+```
+3. Database tablolarını oluşturun:
+```bash
+cd backend
+python init_db.py
+```
+
+Detaylı Supabase kurulumu için `backend/README_SUPABASE.md` dosyasına bakın.
+
+#### Backend'i Çalıştırma
 ```bash
 cd backend
 pip install -r requirements.txt

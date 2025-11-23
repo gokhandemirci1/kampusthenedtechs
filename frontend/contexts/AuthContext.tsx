@@ -80,15 +80,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const register = async (email: string, password: string, fullName: string, role: string) => {
-    await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
-      email,
-      password,
-      full_name: fullName,
-      role
-    })
-    
-    // Auto login after registration
-    await login(email, password)
+    try {
+      await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/register`, {
+        email,
+        password,
+        full_name: fullName,
+        role
+      })
+      
+      // Auto login after registration
+      await login(email, password)
+    } catch (error: any) {
+      // Re-throw to be handled by the component
+      throw error
+    }
   }
 
   const logout = () => {

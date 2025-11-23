@@ -24,7 +24,9 @@ export default function RegisterPage() {
     try {
       await register(formData.email, formData.password, formData.fullName, formData.role)
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Kayıt olurken bir hata oluştu')
+      const errorMessage = err.response?.data?.detail || err.message || 'Kayıt olurken bir hata oluştu'
+      setError(errorMessage)
+      console.error('Registration error:', err)
     } finally {
       setLoading(false)
     }
